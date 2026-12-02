@@ -57,23 +57,37 @@ def test_chronometer(workshop, run):
     assert "temps : 25 min (objectif : 40 min)" in output and "tentative n° 1" in output
     assert run.code == 1
     output = run("du_jour", minutes=30)
-    assert "Suite : demo" in output and "25 min déjà passées" in output
+    assert "Reprise : demo, pas encore réussi" in output and "25 min déjà passées" in output
     output = run("du_jour", days=1)
-    assert "Suite : demo" in output and "30 min déjà passées" in output
+    assert "Reprise : demo, pas encore réussi" in output and "30 min déjà passées" in output
     workshop.submit(SOLUTION)
     output = run("verifier", days=1, minutes=10)
     assert "RÉUSSI" in output and "temps : 40 min" in output
     assert "prochaine révision : ven. 27/11" in output
 
 
-def test_one_exercise_a_day(two_exercises, workshop, run):
+def test_a_passed_exercise_is_followed_by_the_next_one(two_exercises, workshop, run):
     run("du_jour")
     workshop.submit(SOLUTION)
     run("verifier", minutes=20)
     output = run("du_jour", minutes=21)
-    assert "Déjà réussi aujourd'hui : demo" in output and "--suivant" in output
-    assert "Nouvel exercice : autre" in run("du_jour --suivant", minutes=22)
-    assert "Suite : autre" in run("du_jour", minutes=23)
+    assert "Nouvel exercice : autre" in output and "Déjà réussi" not in output
+    assert "Reprise : autre, pas encore réussi" in run("du_jour", minutes=23)
+
+
+def test_suivant_leaves_the_exercise_in_progress(two_exercises, workshop, run):
+    run("du_jour")
+    workshop.submit(WRONG)
+    run("verifier", minutes=20)
+    output = run("du_jour --suivant", minutes=25)
+    assert "Nouvel exercice : autre" in output
+    assert "Aussi en cours : demo (pour y revenir : python -m prb du_jour demo)" in output
+    assert "Reprise : autre" in run("du_jour", minutes=26)
+    output = run("du_jour --suivant", minutes=27)
+    assert "Il ne reste que des exercices en cours" in output and "En cours : demo" in output
+    assert "En cours : autre" in output and "Nouvel exercice" not in output
+    assert "Reprise : demo" in run("du_jour demo", minutes=30)
+    assert "Reprise : demo" in run("du_jour", minutes=31)
 
 
 def test_chosen_exercise(two_exercises, workshop, run):
@@ -81,10 +95,9 @@ def test_chosen_exercise(two_exercises, workshop, run):
     assert "Nouvel exercice : autre" in output and "Aussi en cours" not in output
     workshop.write(workshop.paths.solutions / "autre", {"tables.py": WRONG})
     run("verifier", minutes=10)
-    assert "Suite : autre" in run("du_jour", days=1)
+    assert "Reprise : autre, pas encore réussi" in run("du_jour", days=1)
     workshop.write(workshop.paths.solutions / "autre", {"tables.py": SOLUTION})
     assert "RÉUSSI" in run("verifier", days=1, minutes=5)
-    assert "Déjà réussi aujourd'hui : autre" in run("du_jour", days=1, minutes=6)
     assert "Nouvel exercice : demo" in run("du_jour demo", days=1, minutes=7)
 
 
@@ -114,8 +127,9 @@ def test_an_unfinished_exam_is_never_resumed_without_its_name(exam, workshop, ru
     workshop.submit(SOLUTION)
     assert "RÉUSSI" in run("verifier", days=1, minutes=20)
     assert "tentative n° 2" in run("verifier", days=1, minutes=21)
-    assert "Déjà réussi aujourd'hui : demo" in run("du_jour", days=1, minutes=22)
-    assert "Suite : autre" in run("du_jour autre", days=1, minutes=30)
+    output = run("du_jour", days=1, minutes=22)
+    assert "Rien à faire aujourd'hui" in output and "En cours : autre" in output
+    assert "Reprise : autre, pas encore réussi" in run("du_jour autre", days=1, minutes=30)
     assert "TESTS RATÉS" in run("verifier", days=1, minutes=40)
 
 
@@ -149,7 +163,7 @@ def test_time_spent_on_another_exercise_does_not_count(two_exercises, workshop, 
     output = run("du_jour autre", minutes=20)
     assert "Aussi en cours : demo (pour y revenir : python -m prb du_jour demo)" in output
     output = run("du_jour demo", minutes=60)
-    assert "Suite : demo" in output and "10 min déjà passées" in output
+    assert "Reprise : demo" in output and "10 min déjà passées" in output
     assert "Aussi en cours : autre" in output and "Aussi en cours : demo" not in output
     assert "temps : 15 min" in run("verifier", minutes=65)
     run("du_jour autre", minutes=70)
@@ -224,7 +238,7 @@ def test_review_starts_from_an_empty_folder(workshop, run):
     assert (archive / "brouillon/notes.txt").exists() and (archive / ".idea/x").exists()
     workshop.submit(WRONG)
     run("verifier", days=3, minutes=10)
-    assert "Suite : demo" in run("du_jour", days=4)
+    assert "Reprise : demo (révision), pas encore réussi" in run("du_jour", days=4)
     assert (workshop.student / "tables.py").exists()
 
 

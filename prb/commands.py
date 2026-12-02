@@ -71,14 +71,9 @@ def show_today(context: Context, wanted: str | None, exercise_id: str | None = N
         return _start_chosen(context, exercise_id)
     histories = [context.history(name) for name in load_daily_order(context.paths)]
     states = [read_state(history) for history in histories]
-    today = context.now.date()
-    active = any(state.stage is Stage.ACTIVE for state in states)
-    if wanted is None and not active and _finished_today(context, states):
-        return 0
-    forced = wanted if wanted in ("new", "review") else None
-    choice = choose(states, histories, today, forced)
+    choice = choose(states, histories, context.now.date(), wanted)
     if choice is None:
-        _explain_nothing_to_do(context, states, forced)
+        _explain_nothing_to_do(context, states, wanted)
         return 0
     _start(context, choice)
     return 0
@@ -100,31 +95,24 @@ def _start_chosen(context: Context, exercise_id: str) -> int:
     return 0
 
 
-def _finished_today(context: Context, states: list[State]) -> bool:
-    """Tell the student that the exercise of the day is done, if it is."""
-    today = context.now.date()
-    passed = [state for state in states if state.passed_at and state.passed_at.date() == today]
-    if not passed:
-        return False
-    names = ", ".join(state.exercise_id for state in passed)
-    context.console.print(Text(f"Déjà réussi aujourd'hui : {names}", style="bold green"))
-    context.console.print("Pour en faire un autre : python -m prb du_jour --suivant")
-    return True
-
-
-def _explain_nothing_to_do(context: Context, states: list[State], forced: str | None) -> None:
+def _explain_nothing_to_do(context: Context, states: list[State], wanted: str | None) -> None:
     planned = [state for state in states if state.stage is Stage.PLANNED]
-    if forced == "new":
+    unfinished = any(state.stage is Stage.ACTIVE for state in states)
+    if wanted == "new":
         message = "Il n'y a plus de nouvel exercice."
-    elif forced == "review":
+    elif wanted == "review":
         message = "Aucune révision n'est prévue."
     elif planned:
         state = min(planned, key=lambda item: item.due_on)
-        date = screens.format_date(state.due_on)
-        message = f"Rien à faire aujourd'hui. Prochaine révision : {state.exercise_id}, {date}."
+        due = f"{state.exercise_id}, {screens.format_date(state.due_on)}"
+        nothing = "Rien d'autre" if unfinished else "Rien"
+        message = f"{nothing} à faire aujourd'hui. Prochaine révision : {due}."
+    elif unfinished:
+        message = "Il ne reste que des exercices en cours."
     else:
         message = "Tous les exercices sont acquis."
     context.console.print(Text(message, style="bold"))
+    _show_others(context, None, "En cours")
 
 
 def _start(context: Context, choice: Choice) -> None:
@@ -139,15 +127,16 @@ def _start(context: Context, choice: Choice) -> None:
     limit = max(SESSION_MINUTES, exercise.minutes + EXTRA_MINUTES)
     context.progress.start_session(exercise.id, choice.kind, context.now, limit)
     seconds = choice.state.seconds if choice.kind == "resume" else None
-    screens.show_exercise(context.console, exercise, choice.kind, seconds, context.now)
+    in_review = choice.state.cycle_kind == "review"
+    screens.show_exercise(context.console, exercise, choice.kind, seconds, context.now, in_review)
     _show_others(context, exercise.id)
 
 
-def _show_others(context: Context, exercise_id: str) -> None:
-    """Remind the student of the other unfinished exercises."""
+def _show_others(context: Context, exercise_id: str | None, label: str = "Aussi en cours") -> None:
+    """Remind the student of the other unfinished exercises, the ones left aside included."""
     for name in load_order(context.paths):
         if name != exercise_id and context.state(name).stage is Stage.ACTIVE:
-            message = f"Aussi en cours : {name} (pour y revenir : python -m prb du_jour {name})"
+            message = f"{label} : {name} (pour y revenir : python -m prb du_jour {name})"
             context.console.print(Text(message, style="dim"))
 
 

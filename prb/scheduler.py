@@ -3,6 +3,9 @@
 A *cycle* goes from the moment an exercise is started (or started again for a review) to its
 success. A success plans the next review after 3 days, then 7, then 21. A review that is not
 passed on the day it was started goes back to the first interval.
+
+An unfinished exercise is *left* when du_jour starts another one after it was last seen (with
+--suivant, for example). It stays unfinished, but it is no longer resumed by itself.
 """
 
 from collections.abc import Collection, Sequence
@@ -39,6 +42,7 @@ class State:
     solution_seen: bool = False
     passed_at: datetime | None = None
     last_seen: datetime | None = None
+    last_started: datetime | None = None
     seconds: int | None = None
     attempts: int = 0
     hints: int = 0
@@ -75,6 +79,7 @@ def read_state(history: History) -> State:
             _attempt(state, event)
         elif state.stage is not Stage.PLANNED and state.stage is not Stage.DONE:
             state.solution_seen = True
+    state.last_started = max((session.started_at for session in history.sessions), default=None)
     if state.stage is Stage.ACTIVE:
         state.seconds = elapsed_seconds(history, state)
     state.hints = len({hint.level for hint in cycle_hints(history, state)})
@@ -114,16 +119,16 @@ def choose(
 ) -> Choice | None:
     """Choose the exercise of the day.
 
-    An unfinished exercise comes first. Otherwise one review is proposed after two new
-    exercises, as long as both exist.
+    The unfinished exercise in progress comes first, unless the student left it. Otherwise one
+    review is proposed after two new exercises, as long as both exist.
 
     :param states: the state of the exercises that may be proposed, in order
     :param histories: their histories
     :param today: the current date
-    :param wanted: "new" or "review" to force the choice
+    :param wanted: "new" or "review" to force the choice, "next" to leave the exercise in progress
     :return: the choice, None if there is nothing to do
     """
-    active = [state for state in states if state.stage is Stage.ACTIVE]
+    active = in_progress(states) if wanted != "next" else []
     new = [Choice(state, "new") for state in states if state.stage is Stage.NEW]
     due = [state for state in states if state.is_due(today)]
     reviews = [Choice(state, "review") for state in sorted(due, key=lambda s: s.due_on)]
@@ -143,21 +148,37 @@ def choose(
     return new[0] if new else None
 
 
+def in_progress(states: Sequence[State]) -> list[State]:
+    """Keep the unfinished exercises that the student did not leave for another one.
+
+    :param states: the state of the exercises
+    :return: the unfinished exercises that no session of another exercise followed
+    """
+    return [
+        state
+        for state in states
+        if state.stage is Stage.ACTIVE
+        and not any(
+            other.last_started is not None and other.last_started > state.last_seen
+            for other in states
+            if other.exercise_id != state.exercise_id
+        )
+    ]
+
+
 def current_exercise(states: Sequence[State], exams: Collection[str] = ()) -> str | None:
     """Find the exercise the student is working on.
 
     :param states: the state of every exercise
     :param exams: the old exams, which stop being current once another exercise is seen
-    :return: the unfinished exercise seen last, or else the exercise seen last
+    :return: the unfinished exercise in progress seen last, or else the exercise seen last
     """
     seen = [state for state in states if state.last_seen is not None]
     if not seen:
         return None
     last = max(seen, key=lambda state: state.last_seen)
     active = [
-        state
-        for state in seen
-        if state.stage is Stage.ACTIVE and (state is last or state.exercise_id not in exams)
+        state for state in in_progress(seen) if state is last or state.exercise_id not in exams
     ]
     return max(active or seen, key=lambda state: state.last_seen).exercise_id
 

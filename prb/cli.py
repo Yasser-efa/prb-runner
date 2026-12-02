@@ -51,7 +51,7 @@ def _build_parser() -> argparse.ArgumentParser:
     today = subparsers.add_parser("du_jour", help="affiche l'exercice du jour et lance le chrono")
     choice = today.add_mutually_exclusive_group()
     for option, value, text in (
-        ("--suivant", "next", "passe à l'exercice suivant, même si celui du jour est réussi"),
+        ("--suivant", "next", "laisse l'exercice en cours de côté et passe au suivant"),
         ("--nouveau", "new", "prend un nouvel exercice"),
         ("--revision", "review", "prend une révision"),
     ):

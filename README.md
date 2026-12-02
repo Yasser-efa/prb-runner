@@ -30,7 +30,7 @@ Les deux configurations sont dans `.run/` et apparaissent en haut à droite de P
 | Commande | Effet |
 |---|---|
 | `python -m prb du_jour` | affiche l'exercice du jour et lance le chrono |
-| `python -m prb du_jour --suivant` | un exercice de plus, une fois celui du jour réussi |
+| `python -m prb du_jour --suivant` | laisse l'exercice en cours de côté et passe au suivant |
 | `python -m prb du_jour --nouveau` ou `--revision` | force le choix |
 | `python -m prb du_jour <id>` | l'exercice de ton choix, par exemple un ancien examen |
 | `python -m prb verifier [<id>]` | vérifie ta solution et enregistre la tentative |
@@ -43,9 +43,15 @@ Sans `<id>`, les commandes prennent l'exercice en cours.
 
 ### Le choix de l'exercice
 
-1. L'exercice non réussi de la veille.
+1. L'exercice en cours, s'il n'est pas encore réussi : le titre l'annonce (« Reprise : X, pas encore
+   réussi »).
 2. Un exercice réussi après avoir vu la solution : il revient le lendemain.
 3. Sinon, une révision due pour deux nouveaux exercices, dans l'ordre de `exercices/ordre.toml`.
+
+Dès qu'un exercice est réussi avec `verifier`, `du_jour` passe au suivant, même le jour même.
+`du_jour --suivant` laisse l'exercice en cours de côté : il reste « en cours » dans la progression
+et il est rappelé sous l'énoncé, mais `du_jour` ne le reprend plus de lui-même. Pour y revenir :
+`python -m prb du_jour <id>`.
 
 `du_jour <id>` passe outre cet ordre. Les anciens examens ne sortent que de cette façon : sans `<id>`,
 `du_jour` ne les propose, ne les reprend et ne les révise jamais. Les autres exercices en cours sont

@@ -27,11 +27,16 @@ Avant de toucher au clavier, remplis la phase préparatoire **sur papier** :
 - **Justifications** : le type de chaque boucle et, pour un `while`, sa condition d'arrêt.
 - **Ton nom** : à l'examen, pas de feuille à ton nom (même vierge) = dépôt non recevable.
 """
-_KINDS = {"new": "Nouvel exercice", "review": "Révision", "resume": "Suite"}
+_KINDS = {"new": "Nouvel exercice", "review": "Révision"}
 
 
 def show_exercise(
-    console: Console, exercise: Exercise, kind: str, seconds: int | None, now: datetime
+    console: Console,
+    exercise: Exercise,
+    kind: str,
+    seconds: int | None,
+    now: datetime,
+    in_review: bool = False,
 ) -> None:
     """Display the statement, the layout, the reminder and the chronometer.
 
@@ -40,9 +45,10 @@ def show_exercise(
     :param kind: "new", "review" or "resume"
     :param seconds: time already spent on the exercise
     :param now: current time
+    :param in_review: True if the exercise resumed is a review
     """
     console.print()
-    console.rule(Text(f"{_KINDS[kind]} : {exercise.id}", style="bold"))
+    console.rule(heading(exercise.id, kind, in_review))
     console.print(Markdown(exercise.statement))
     console.print()
     title = "Fichiers à créer toi-même"
@@ -59,6 +65,20 @@ def show_exercise(
         spent = f"Chrono lancé à {now:%H:%M}"
     console.print(Text(f"{spent} (objectif : {exercise.minutes} min)", style="bold cyan"))
     console.print(Text("Quand tu as fini : python -m prb verifier"))
+
+
+def heading(exercise_id: str, kind: str, in_review: bool = False) -> Text:
+    """Write the title of the exercise of the day.
+
+    :param exercise_id: the exercise
+    :param kind: "new", "review" or "resume"
+    :param in_review: True if the exercise resumed is a review
+    :return: for example "Reprise : alice_bob, pas encore réussi"
+    """
+    if kind != "resume":
+        return Text(f"{_KINDS[kind]} : {exercise_id}", style="bold")
+    name = f"{exercise_id} (révision)" if in_review else exercise_id
+    return Text(f"Reprise : {name}, pas encore réussi", style="bold yellow")
 
 
 def layout_tree(exercise: Exercise) -> Tree:

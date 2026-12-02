@@ -170,6 +170,30 @@ def test_unfinished_exercise_comes_first():
     assert picked(states) == ("b", "resume")
 
 
+def test_an_exercise_left_for_another_is_no_longer_resumed():
+    left = make("a", Stage.ACTIVE, last_seen=at(-1), last_started=at(-1))
+    passed = planned("b", 3, last_seen=at(0, 30), last_started=at(0))
+    assert picked([left, passed, make("c")]) == ("c", "new")
+    assert current_exercise([left, passed, make("c")]) == "b"
+    back = make("a", Stage.ACTIVE, last_seen=at(0, 40), last_started=at(0, 40))
+    assert picked([back, passed, make("c")]) == ("a", "resume")
+    assert current_exercise([back, passed, make("c")]) == "a"
+
+
+def test_next_leaves_the_exercise_in_progress():
+    states = [make("a", Stage.ACTIVE, last_seen=at(-1)), planned("b", -1), make("c")]
+    assert picked(states) == ("a", "resume")
+    assert picked(states, wanted="next") == ("c", "new")
+    assert picked(states, started("new", "new"), wanted="next") == ("b", "review")
+    assert picked(states[:1], wanted="next") is None
+
+
+def test_last_started_is_the_latest_session():
+    sessions = [session("new"), session("resume", 1), session("resume", 2, minutes=5)]
+    assert state(sessions).last_started == at(2, 5)
+    assert state(attempts=[attempt(passed=False)]).last_started is None
+
+
 def test_last_seen_unfinished_exercise_wins():
     states = [make(n, Stage.ACTIVE, last_seen=at(d)) for n, d in (("a", -3), ("b", -1), ("c", -2))]
     assert picked(states) == ("b", "resume")
