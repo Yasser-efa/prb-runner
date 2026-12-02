@@ -1,0 +1,24 @@
+titre = "Compter les mots d'un texte"
+reference = "25/11"
+sorte = "fonction"
+duree_minutes = 30
+
+[organisation]
+fichiers = ["comptage.py"]
+
+[[fonctions]]
+module = "comptage"
+signature = "compter_mots(texte: str) -> dict[str, int]"
+
+[[fonctions]]
+module = "comptage"
+signature = "compter_mots_listes(texte: str) -> tuple[list[str], list[int]]"
+
+[contraintes]
+interdits = ["break", "continue", "try", "while True"]
+fonctions_interdites = [".count"]
+modules_interdits = ["collections"]
+
+[contraintes.fonctions.compter_mots_listes]
+interdits = ["dictionnaire"]
+fonctions_interdites = ["dict", "compter_mots"]

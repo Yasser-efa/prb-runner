@@ -1,0 +1,5 @@
+indices = [
+    "Sur papier, recopie la phrase de l'énoncé sous forme de données : une ligne par valeur, avec ses lettres. Pour trouver les points de K, combien de lignes dois-tu parcourir ? Avec un dictionnaire lettre -> points, la recherche se fait en une étape : c'est lui qu'il faut construire, une fois pour toutes.",
+    "Pour construire le barème, deux boucles imbriquées suffisent : la première parcourt les règles en décomposant chaque tuple en lettres et points, la seconde parcourt les lettres du groupe. Que fais-tu du dictionnaire pour chaque lettre ?",
+    "BAREME se crée au niveau du module, après la définition de creer_bareme, pour exister avant tout appel à calculer_score. Pour le score, additionne les points lettre par lettre : le joker n'est pas une clé du barème, mais une méthode des dictionnaires peut renvoyer 0 quand la clé manque.",
+]

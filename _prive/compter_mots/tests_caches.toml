@@ -1,0 +1,31 @@
+[[groupes]]
+theme = "dictionnaire"
+appels = [
+    "compter_mots('un deux trois deux un un')",
+    "compter_mots('il fait beau et il fait chaud')",
+    "compter_mots('chat chaton chat')",
+    "compter_mots('Bonjour bonjour BONJOUR bonjour')",
+]
+
+[[groupes]]
+theme = "listes parallèles"
+appels = [
+    "compter_mots_listes('trois deux un deux trois trois')",
+    "compter_mots_listes('chat chaton chat')",
+    "compter_mots_listes('Ca ca CA ca')",
+    "compter_mots_listes('a b c d e f g')",
+]
+
+[[groupes]]
+theme = "valeurs limites"
+appels = [
+    "compter_mots('   ')",
+    "compter_mots('seul')",
+    "compter_mots('  espaces   en   trop  ')",
+    "compter_mots('re re re re')",
+    "compter_mots_listes('')",
+    "compter_mots_listes('   ')",
+    "compter_mots_listes('seul')",
+    "compter_mots_listes('re re re re')",
+    "compter_mots_listes('  a  b   a ')",
+]

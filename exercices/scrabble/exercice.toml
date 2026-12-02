@@ -1,0 +1,22 @@
+titre = "Les points du Scrabble"
+reference = "n° 22"
+sorte = "fonction"
+duree_minutes = 30
+
+[organisation]
+fichiers = ["scrabble.py"]
+
+[[fonctions]]
+module = "scrabble"
+signature = "creer_bareme(regles: tuple[tuple[str, int], ...] = ...) -> dict[str, int]"
+
+[[fonctions]]
+module = "scrabble"
+signature = "calculer_score(mot: str) -> int"
+
+[contraintes]
+interdits = ["break", "continue", "try", "while True"]
+appels_imposes = ["creer_bareme"]
+
+[contraintes.fonctions.calculer_score]
+fonctions_interdites = ["creer_bareme"]

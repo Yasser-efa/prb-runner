@@ -1,0 +1,5 @@
+indices = [
+    "Sur papier, parcours la phrase mot par mot en remplissant un tableau à deux colonnes : le mot et son compteur. Que fais-tu quand le mot est déjà dans le tableau ? Et quand il n'y est pas encore ? Avant cela, quelle méthode des chaines découpe un texte en mots, même s'il y a plusieurs espaces de suite ?",
+    "Pour la tâche 1, le dictionnaire joue le rôle du tableau : le mot est la clé, le compteur la valeur. Avant d'ajouter 1, il faut savoir si la clé existe déjà : l'opérateur in le dit, et une méthode des dictionnaires renvoie même une valeur par défaut quand la clé manque.",
+    "Pour la tâche 2, les deux listes avancent ensemble. Un mot nouveau s'ajoute à la fin de mots, et 1 à la fin de compteurs. Un mot déjà vu a une position dans mots (méthode index, une fois que in a confirmé sa présence) : c'est à cette même position qu'on augmente compteurs.",
+]

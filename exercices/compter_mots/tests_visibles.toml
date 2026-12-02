@@ -1,0 +1,15 @@
+[[tests]]
+appel = "compter_mots('salut ca va comment ca va bien et toi')"
+attendu = "{'salut': 1, 'ca': 2, 'va': 2, 'comment': 1, 'bien': 1, 'et': 1, 'toi': 1}"
+
+[[tests]]
+appel = "compter_mots('')"
+attendu = "{}"
+
+[[tests]]
+appel = "compter_mots_listes('salut ca va comment ca va bien et toi')"
+attendu = "(['salut', 'ca', 'va', 'comment', 'bien', 'et', 'toi'], [1, 2, 2, 1, 1, 1, 1])"
+
+[[tests]]
+appel = "compter_mots_listes('le chat et le chien')"
+attendu = "(['le', 'chat', 'et', 'chien'], [2, 1, 1, 1])"

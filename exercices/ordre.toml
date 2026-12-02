@@ -10,6 +10,10 @@ ordre = [
     "vitesse_moyenne",
     "boules_balance",
     "maisons_rue",
+    # Dictionnaires, la matière en cours (25/11 et n° 22).
+    "compter_mots",
+    "scrabble",
+    # Suite des starters n° 1 à 9 et 13.
     "cinema",
     "jour_semaine",
     "bus",

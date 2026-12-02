@@ -1,0 +1,34 @@
+[[groupes]]
+theme = "barème"
+appels = [
+    "creer_bareme((('Q', 8),))",
+    "creer_bareme((('XYZ', 0), ('A', 1)))",
+    "creer_bareme((('BCP', 3), ('DGM', 2), ('JQ', 8)))",
+    "creer_bareme(regles=(('KW', 10), ('E', 1)))",
+]
+
+[[groupes]]
+theme = "scores"
+appels = [
+    "calculer_score('PYTHON')",
+    "calculer_score('JAZZ')",
+    "calculer_score('QUIZ')",
+    "calculer_score('DICTIONNAIRE')",
+    "calculer_score('KIWI')",
+    "calculer_score('FEVRIER')",
+]
+
+[[groupes]]
+theme = "jokers et valeurs limites"
+appels = [
+    "creer_bareme((('', 5),))",
+    "creer_bareme((('A', 1), ('', 3), ('B', 2)))",
+    "calculer_score('')",
+    "calculer_score('?')",
+    "calculer_score('???')",
+    "calculer_score('K')",
+    "calculer_score('E')",
+    "calculer_score('?A?')",
+    "calculer_score('ZZZZZZZ')",
+    "calculer_score('ABCDEFGHIJKLMNOPQRSTUVWXYZ')",
+]
